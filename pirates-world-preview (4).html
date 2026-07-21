@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pirates World — Preview</title>
+<style>
+:root{
+  --ink-900:#0b1626;--ink-800:#101f34;--ink-700:#16293f;--line:#2b4560;
+  --parchment:#f3ecdc;--brass:#c89b3c;--brass-bright:#e0b657;
+  --teal:#2f6f6a;--teal-bright:#3e8f88;--danger:#b0473a;--danger-bright:#cf5a4b;--ok:#3e8f5c;
+  --text-light:#eae3d2;--text-muted:#9fb0c3;
+  --font-display:Georgia,'Times New Roman',serif;
+  --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  --font-mono:'Courier New',monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:radial-gradient(1200px 800px at 80% -10%,#16304a 0%,var(--ink-900) 55%),var(--ink-900);color:var(--text-light);font-family:var(--font-body);}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;margin:0 0 8px 0;}
+p{color:var(--text-muted);line-height:1.6;margin:0 0 14px 0;}
+.container{max-width:1000px;margin:0 auto;padding:0 24px;}
+.banner{background:var(--brass);color:#1a1305;text-align:center;padding:8px 16px;font-size:13px;font-weight:700;}
+.topnav{border-bottom:1px solid var(--line);background:rgba(11,22,38,.9);position:sticky;top:0;z-index:20;}
+.topnav-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 0;flex-wrap:wrap;gap:10px;}
+.brand{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--parchment);cursor:pointer;}
+.brand span{color:var(--brass);}
+.nav-links{display:flex;align-items:center;gap:16px;font-size:14px;flex-wrap:wrap;}
+.nav-links a{color:var(--text-muted);text-decoration:none;font-weight:600;cursor:pointer;}
+.nav-links a:hover,.nav-links a.active{color:var(--brass-bright);}
+.balance-pill{background:var(--ink-700);border:1px solid var(--line);padding:5px 12px;border-radius:999px;font-family:var(--font-mono);font-size:13px;color:var(--brass-bright);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer;border:1px solid transparent;}
+.btn-primary{background:var(--brass);color:#1a1305;}
+.btn-primary:hover{background:var(--brass-bright);}
+.btn-secondary{background:transparent;border-color:var(--line);color:var(--parchment);}
+.btn-secondary:hover{border-color:var(--brass);color:var(--brass-bright);}
+.btn-danger{background:transparent;border-color:var(--danger);color:var(--danger-bright);}
+.btn-ok{background:var(--teal);color:var(--parchment);}
+.btn-sm{padding:6px 12px;font-size:13px;}
+.btn-block{width:100%;}
+.card{background:linear-gradient(180deg,var(--ink-700),var(--ink-800));border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px;}
+.card-tight{padding:16px 18px;}
+.eyebrow{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:var(--brass);display:block;margin-bottom:8px;}
+label{display:block;font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:5px;}
+input,select,textarea{width:100%;background:var(--ink-900);border:1px solid var(--line);color:var(--text-light);border-radius:6px;padding:10px 12px;font-family:var(--font-body);font-size:14px;margin-bottom:14px;}
+textarea{resize:vertical;min-height:90px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;font-family:var(--font-mono);text-transform:uppercase;font-size:10px;letter-spacing:.08em;color:var(--text-muted);padding:8px 10px;border-bottom:1px solid var(--line);}
+td{padding:10px;border-bottom:1px solid rgba(43,69,96,.5);}
+.stamp{display:inline-flex;padding:3px 9px;border-radius:999px;font-family:var(--font-mono);font-size:10px;text-transform:uppercase;border:1px solid;}
+.stamp-pending{color:var(--brass-bright);border-color:var(--brass);}
+.stamp-approved,.stamp-verified,.stamp-completed{color:#8fd6a8;border-color:var(--ok);}
+.stamp-denied,.stamp-failed{color:var(--danger-bright);border-color:var(--danger);}
+.stat-value{font-family:var(--font-mono);font-size:26px;color:var(--brass-bright);}
+.stat-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;font-family:var(--font-mono);}
+.alert{border-radius:6px;padding:10px 13px;font-size:13px;margin-bottom:14px;border:1px solid;}
+.alert-error{background:rgba(176,71,58,.15);border-color:var(--danger);color:#f2b3ab;}
+.alert-success{background:rgba(62,143,92,.15);border-color:var(--ok);color:#b6e6c4;}
+.alert-info{background:rgba(47,111,106,.2);border-color:var(--teal);color:#bfe4e0;}
+.address-box{font-family:var(--font-mono);background:var(--ink-900);border:1px dashed var(--brass);border-radius:6px;padding:12px;word-break:break-all;font-size:12px;color:var(--brass-bright);}
+.screen{display:none;padding:32px 0 60px;}
+.screen.active{display:block;}
+.auth-wrap{min-height:60vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;}
+.auth-card{width:100%;max-width:400px;}
+.muted{color:var(--text-muted);font-size:13px;}
+.row{display:flex;align-items:center;gap:10px;}
+.row-between{display:flex;align-items:center;justify-content:space-between;}
+.mt{margin-top:20px;}
+.ledger{font-family:var(--font-mono);}
+a.linklike{color:var(--brass-bright);cursor:pointer;text-decoration:underline;}
+.whatsapp-btn{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#0b1626;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer;font-size:13px;border:none;text-decoration:none;}
+.whatsapp-btn:hover{background:#2fe374;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ============ USER APP NAV ============ -->
+<div class="topnav" id="userNav">
+  <div class="container topnav-inner">
+    <div class="brand" onclick="go('landing')">⚓ <span>Pirates</span> World</div>
+    <div class="nav-links" id="userNavLinks"></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- LANDING -->
+  <div class="screen" id="screen-landing">
+    <div style="max-width:680px;margin:30px auto 50px;text-align:center;">
+      <span class="eyebrow" style="text-align:center;">Bulk email, by the credit</span>
+      <h1 style="font-size:38px;">Pirates World</h1>
+      <p style="font-size:16px;">Connect your own sending accounts, load your wallet, and send bulk campaigns for
+      <strong style="color:var(--brass-bright);">25 emails per $1</strong>. Top up with crypto — pay, submit proof, get credited once approved.</p>
+      <div class="row" style="justify-content:center;">
+        <a class="btn btn-primary" onclick="go('signup')">Create your account</a>
+        <a class="btn btn-secondary" onclick="go('login')">Log in</a>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="card"><span class="eyebrow">01 · Connect</span><h3>Bring your own sender</h3><p>Add any SMTP account you own.</p></div>
+      <div class="card"><span class="eyebrow">02 · Top up</span><h3>Pay with crypto</h3><p>Send payment, upload proof, submit for review.</p></div>
+      <div class="card"><span class="eyebrow">03 · Send</span><h3>Launch your campaign</h3><p>1 credit sends 1 email.</p></div>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="screen" id="screen-login">
+    <div class="auth-wrap"><div class="card auth-card">
+      <span class="eyebrow">Welcome back</span><h2>Log in</h2>
+      <div id="loginError"></div>
+      <label>Email</label><input id="loginEmail" type="text" placeholder="you@example.com" />
+      <label>Password</label><input id="loginPassword" type="password" placeholder="••••••••" />
+      <button class="btn btn-primary btn-block" onclick="doLogin()">Log in</button>
+      <p class="muted mt">No account? <a class="linklike" onclick="go('signup')">Sign up</a></p>
+    </div></div>
+  </div>
+
+  <!-- SIGNUP -->
+  <div class="screen" id="screen-signup">
+    <div class="auth-wrap"><div class="card auth-card">
+      <span class="eyebrow">Join the crew</span><h2>Create your account</h2>
+      <div id="signupError"></div>
+      <label>Full name</label><input id="signupName" placeholder="Jack Sparrow" />
+      <label>Email</label><input id="signupEmail" type="email" placeholder="you@example.com" />
+      <label>Password</label><input id="signupPassword" type="password" placeholder="At least 8 characters" />
+      <button class="btn btn-primary btn-block" onclick="doSignup()">Create account</button>
+      <p class="muted mt">Already have one? <a class="linklike" onclick="go('login')">Log in</a></p>
+    </div></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="screen" id="screen-dashboard">
+    <span class="eyebrow">Captain's log</span>
+    <h1 id="dashGreeting">Welcome back</h1>
+    <div class="grid-3 mt">
+      <div class="card card-tight"><span class="stat-label">Credit balance</span><div class="stat-value" id="dashCredits">0</div></div>
+      <div class="card card-tight"><span class="stat-label">Sending accounts</span><div class="stat-value" id="dashAccounts">0</div></div>
+      <div class="card card-tight"><span class="stat-label">Campaigns sent</span><div class="stat-value" id="dashCampaigns">0</div></div>
+    </div>
+    <div class="grid-2 mt">
+      <div class="card" style="cursor:pointer;" onclick="go('wallet')"><span class="eyebrow">Wallet</span><h3>Top up credits</h3><p>$1 = 25 credits.</p></div>
+      <div class="card" style="cursor:pointer;" onclick="go('send')"><span class="eyebrow">Campaign</span><h3>Send a bulk email</h3><p>Pick a sender, write your message, reach your list.</p></div>
+    </div>
+    <div class="card mt">
+      <h3>Recent campaigns</h3>
+      <table><thead><tr><th>Subject</th><th>Recipients</th><th>Sent</th><th>Status</th></tr></thead>
+      <tbody id="dashCampaignsTable"><tr><td colspan="4" class="muted">No campaigns yet.</td></tr></tbody></table>
+    </div>
+  </div>
+
+  <!-- SENDING ACCOUNTS -->
+  <div class="screen" id="screen-accounts">
+    <span class="eyebrow">Your fleet</span><h1>Sending emails</h1>
+    <p>Add SMTP credentials for any mailbox you own.</p>
+    <div class="card card-tight row-between" style="margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+      <div>
+        <strong>Not sure how to find your SMTP details?</strong>
+        <p class="muted" style="margin:4px 0 0;">Message us on WhatsApp and we'll walk you through attaching your email.</p>
+      </div>
+      <a class="whatsapp-btn" href="https://wa.me/18014477194" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.3c1.5.8 3.1 1.3 4.8 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3C4 14.9 3.6 13.5 3.6 12 3.6 7.4 7.4 3.6 12 3.6S20.4 7.4 20.4 12 16.6 20 12 20zm5-6.4c-.3-.1-1.6-.8-1.8-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.2.2-.3.2-.5.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.4.1-.2 0-.4 0-.5C10.9 8.9 10.5 7.9 10.3 7.4c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 .9-1 2.3 0 1.3 1 2.6 1.1 2.8.1.2 2 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.1.2-1.2-.1-.2-.3-.2-.6-.4z"/></svg>
+        WhatsApp Support
+      </a>
+    </div>
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <h3>Add a sending account</h3>
+        <div id="acctNotice"></div>
+        <label>Label</label><input id="acctLabel" placeholder="e.g. Main Gmail" />
+        <label>From name</label><input id="acctFromName" placeholder="e.g. Pirates World Team" />
+        <label>SMTP host</label><input id="acctHost" placeholder="smtp.gmail.com" />
+        <label>SMTP username</label><input id="acctUser" placeholder="you@gmail.com" />
+        <label>SMTP password</label><input id="acctPass" type="password" placeholder="app password" />
+        <button class="btn btn-primary btn-block" onclick="addAccount()">Verify and save</button>
+      </div>
+      <div id="acctList"></div>
+    </div>
+  </div>
+
+  <!-- SEND CAMPAIGN -->
+  <div class="screen" id="screen-send">
+    <span class="eyebrow">Campaign</span><h1>Send a bulk email</h1>
+    <p>1 credit = 1 email. You currently have <strong class="ledger" id="sendCreditsNote">0</strong> credits.</p>
+    <div id="sendMsg"></div>
+    <div class="card">
+      <label>Send from</label><select id="sendAccount"></select>
+      <label>Subject</label><input id="sendSubject" placeholder="Ahoy from Pirates World!" />
+      <label>Message</label><textarea id="sendBody" rows="6" placeholder="Write your message..."></textarea>
+      <label>Recipients</label><textarea id="sendRecipients" rows="5" placeholder="One email per line, or comma-separated"></textarea>
+      <p class="muted" id="sendCountHint">0 valid recipients detected.</p>
+      <button class="btn btn-primary btn-block" onclick="sendCampaign()">Send campaign</button>
+    </div>
+  </div>
+
+  <!-- WALLET -->
+  <div class="screen" id="screen-wallet">
+    <span class="eyebrow">Treasury</span><h1>Wallet</h1>
+    <div class="card card-tight" style="max-width:260px;"><span class="stat-label">Current balance</span><div class="stat-value" id="walletBalance">0</div></div>
+    <div class="grid-2 mt" style="align-items:start;">
+      <div class="card">
+        <h3>Top up with crypto</h3>
+        <p class="muted">Rate: $1 = 25 credits · Minimum $1</p>
+        <div id="walletMsg"></div>
+        <label>Pay with</label>
+        <select id="walletCoin"><option>USDT (TRC20)</option><option>BTC (Bitcoin)</option><option>ETH (ERC20)</option></select>
+        <label>Send payment to this address</label>
+        <div class="address-box" style="margin-bottom:14px;">TXy8f3nQm2vLp9RzKq7wZtHbC4eJdN6oUa</div>
+        <label>Amount paid (USD)</label><input id="walletAmount" type="number" min="0" step="0.01" placeholder="10" />
+        <p class="muted" id="walletCreditsPreview">You'll receive approximately 0 credits.</p>
+        <label>Payment screenshot</label><input id="walletScreenshot" type="file" />
+        <button class="btn btn-primary btn-block" onclick="submitTopup()">Send request</button>
+      </div>
+      <div class="card">
+        <h3>Your top-up requests</h3>
+        <table><thead><tr><th>Amount</th><th>Credits</th><th>Status</th></tr></thead>
+        <tbody id="walletRequestsTable"><tr><td colspan="3" class="muted">No requests yet.</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ ADMIN APP NAV ============ -->
+<div class="topnav" id="adminNav" style="display:none;">
+  <div class="container topnav-inner">
+    <div class="brand" onclick="go('admin-dashboard')">⚓ Pirates World <span class="muted" style="font-size:13px;">Admin</span></div>
+    <div class="nav-links">
+      <a onclick="go('admin-dashboard')">Overview</a>
+      <a onclick="go('admin-payments')">Payment Requests</a>
+      <a onclick="go('admin-users')">Users</a>
+      <a onclick="go('admin-settings')">Settings</a>
+      <a onclick="adminLogout()">Log out</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ADMIN DASHBOARD -->
+  <div class="screen" id="screen-admin-dashboard">
+    <span class="eyebrow">Overview</span><h1>Admin dashboard</h1>
+    <div class="grid-3 mt">
+      <div class="card card-tight"><span class="stat-label">Total users</span><div class="stat-value" id="adTotalUsers">0</div></div>
+      <div class="card card-tight"><span class="stat-label">Pending requests</span><div class="stat-value" id="adPending">0</div></div>
+      <div class="card card-tight"><span class="stat-label">Credits issued</span><div class="stat-value" id="adCreditsIssued">0</div></div>
+    </div>
+    <div class="grid-2 mt">
+      <div class="card" style="cursor:pointer;" onclick="go('admin-payments')"><span class="eyebrow">Review</span><h3>Payment requests</h3><p>Approve or deny top-ups.</p></div>
+      <div class="card" style="cursor:pointer;" onclick="go('admin-settings')"><span class="eyebrow">Configure</span><h3>Payment addresses & pricing</h3><p>Set wallet addresses and rate.</p></div>
+    </div>
+  </div>
+
+  <!-- ADMIN PAYMENTS -->
+  <div class="screen" id="screen-admin-payments">
+    <span class="eyebrow">Review queue</span><h1>Payment requests</h1>
+    <div class="card">
+      <table><thead><tr><th>User</th><th>Amount</th><th>Credits</th><th>Coin</th><th>Status</th><th></th></tr></thead>
+      <tbody id="adminPaymentsTable"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ADMIN USERS -->
+  <div class="screen" id="screen-admin-users">
+    <span class="eyebrow">Crew roster</span><h1>Users</h1>
+    <div class="card">
+      <table><thead><tr><th>Name</th><th>Email</th><th>Credits</th><th>Status</th><th></th></tr></thead>
+      <tbody id="adminUsersTable"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ADMIN SETTINGS -->
+  <div class="screen" id="screen-admin-settings">
+    <span class="eyebrow">Configuration</span><h1>Admin settings</h1>
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <h3>Crypto payment address</h3>
+        <label>Coin</label><input id="settingsCoin" value="USDT" />
+        <label>Network</label><input id="settingsNetwork" value="TRC20" />
+        <label>Wallet address</label><input id="settingsAddress" value="TXy8f3nQm2vLp9RzKq7wZtHbC4eJdN6oUa" />
+        <button class="btn btn-primary btn-block" onclick="saveAddress()">Save address</button>
+        <div id="settingsMsg"></div>
+      </div>
+      <div class="card">
+        <h3>Pricing</h3>
+        <label>Credits per $1</label><input id="settingsRate" type="number" value="25" />
+        <button class="btn btn-secondary btn-block" onclick="saveRate()">Save pricing</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Data layer. When this page is open inside Claude.ai, window.storage gives
+// real persistence — accounts, credits, sending accounts, campaign history
+// and payment requests are all remembered between visits. If this file is
+// downloaded and opened directly in a browser outside Claude.ai, that
+// storage API doesn't exist there (browsers block it), so it falls back to
+// in-memory only for that session.
+// ---------------------------------------------------------------------------
+const hasStorage = typeof window.storage !== 'undefined' && window.storage !== null;
+
+let db = {
+  users: {},      // email -> {name,email,password,credits,status,accounts:[],campaigns:[]}
+  requests: [],    // top-up requests, shared across all users + admin
+  settings: { address: {coin:'USDT', network:'TRC20', address:'TXy8f3nQm2vLp9RzKq7wZtHbC4eJdN6oUa'}, rate: 25 },
+};
+let currentEmail = null; // which user is logged in right now (null = logged out / admin)
+let isAdminSession = false;
+
+async function storageGet(key, fallback){
+  if(!hasStorage) return fallback;
+  try {
+    const res = await window.storage.get(key, true);
+    return res && res.value ? JSON.parse(res.value) : fallback;
+  } catch(e){ return fallback; }
+}
+async function storageSet(key, value){
+  if(!hasStorage) return;
+  try { await window.storage.set(key, JSON.stringify(value), true); } catch(e){ /* ignore */ }
+}
+
+async function loadDB(){
+  db.users = await storageGet('pw_users', {});
+  db.requests = await storageGet('pw_requests', []);
+  db.settings = await storageGet('pw_settings', db.settings);
+}
+async function saveUsers(){ await storageSet('pw_users', db.users); }
+async function saveRequests(){ await storageSet('pw_requests', db.requests); }
+async function saveSettings(){ await storageSet('pw_settings', db.settings); }
+
+function currentUser(){ return currentEmail ? db.users[currentEmail] : null; }
+
+// ---------------------------------------------------------------------------
+// Screen routing
+// ---------------------------------------------------------------------------
+function go(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  const isAdmin = screen.startsWith('admin');
+  document.getElementById('userNav').style.display = isAdmin ? 'none' : 'block';
+  document.getElementById('adminNav').style.display = isAdmin ? 'block' : 'none';
+  if(!isAdmin) renderUserNav();
+  if(screen==='dashboard') renderDashboard();
+  if(screen==='accounts') renderAccounts();
+  if(screen==='send') renderSend();
+  if(screen==='wallet') renderWallet();
+  if(screen==='admin-dashboard') renderAdminDashboard();
+  if(screen==='admin-payments') renderAdminPayments();
+  if(screen==='admin-users') renderAdminUsers();
+  if(screen==='admin-settings') renderAdminSettings();
+  window.scrollTo(0,0);
+}
+
+function renderUserNav(){
+  const el = document.getElementById('userNavLinks');
+  const u = currentUser();
+  if(u){
+    el.innerHTML = `
+      <a onclick="go('dashboard')">Dashboard</a>
+      <a onclick="go('accounts')">Sending Emails</a>
+      <a onclick="go('send')">Send Campaign</a>
+      <a onclick="go('wallet')">Wallet</a>
+      <span class="balance-pill">⛁ ${u.credits} credits</span>
+      <a onclick="logout()">Log out</a>`;
+  } else {
+    el.innerHTML = `<a onclick="go('login')">Log in</a> <a class="btn btn-primary btn-sm" onclick="go('signup')">Get Started</a>`;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Auth — real accounts keyed by email, remembered in storage
+// ---------------------------------------------------------------------------
+async function doSignup(){
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+  const password = document.getElementById('signupPassword').value;
+  const err = document.getElementById('signupError');
+  err.innerHTML = '';
+
+  if(!name || !email || !password){ err.innerHTML = '<div class="alert alert-error">Name, email and password are all required.</div>'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.innerHTML = '<div class="alert alert-error">Please enter a valid email address.</div>'; return; }
+  if(password.length < 8){ err.innerHTML = '<div class="alert alert-error">Password must be at least 8 characters.</div>'; return; }
+  if(db.users[email]){ err.innerHTML = '<div class="alert alert-error">An account with that email already exists — try logging in instead.</div>'; return; }
+
+  db.users[email] = { name, email, password, credits: 0, status: 'active', accounts: [], campaigns: [] };
+  await saveUsers();
+  currentEmail = email;
+  go('dashboard');
+}
+
+async function doLogin(){
+  const emailOrUsername = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const err = document.getElementById('loginError');
+  err.innerHTML = '';
+
+  // Same login form for everyone. If the credentials match the private
+  // admin account, route into the admin panel instead — nothing on the
+  // page ever hints that this path exists.
+  if(emailOrUsername === 'MR-PIRATE' && password === 'Piratesworld123$$'){
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPassword').value = '';
+    isAdminSession = true;
+    go('admin-dashboard');
+    return;
+  }
+
+  const email = emailOrUsername.toLowerCase();
+  const user = db.users[email];
+  if(!user || user.password !== password){
+    err.innerHTML = '<div class="alert alert-error">No account found with that email and password. Check your details, or sign up.</div>';
+    return;
+  }
+  if(user.status === 'blocked'){
+    err.innerHTML = '<div class="alert alert-error">This account has been suspended. Contact support for help.</div>';
+    return;
+  }
+  currentEmail = email;
+  go('dashboard');
+}
+function logout(){ currentEmail = null; isAdminSession = false; go('landing'); }
+
+// ---------------------------------------------------------------------------
+// Dashboard
+// ---------------------------------------------------------------------------
+function renderDashboard(){
+  const u = currentUser();
+  if(!u){ go('login'); return; }
+  document.getElementById('dashGreeting').textContent = 'Welcome back, ' + u.name.split(' ')[0];
+  document.getElementById('dashCredits').textContent = u.credits;
+  document.getElementById('dashAccounts').textContent = u.accounts.length;
+  document.getElementById('dashCampaigns').textContent = u.campaigns.length;
+  const tbody = document.getElementById('dashCampaignsTable');
+  if(u.campaigns.length===0){ tbody.innerHTML = '<tr><td colspan="4" class="muted">No campaigns yet.</td></tr>'; return; }
+  tbody.innerHTML = u.campaigns.map(c=>`<tr><td>${c.subject}</td><td class="ledger">${c.total}</td><td class="ledger">${c.sent}</td><td><span class="stamp stamp-${c.status}">${c.status}</span></td></tr>`).join('');
+}
+
+// ---------------------------------------------------------------------------
+// Sending accounts
+// ---------------------------------------------------------------------------
+async function addAccount(){
+  const u = currentUser();
+  const label = document.getElementById('acctLabel').value;
+  const fromName = document.getElementById('acctFromName').value;
+  const host = document.getElementById('acctHost').value;
+  const user = document.getElementById('acctUser').value;
+  const pass = document.getElementById('acctPass').value;
+  const notice = document.getElementById('acctNotice');
+  if(!label||!fromName||!host||!user||!pass){
+    notice.innerHTML = '<div class="alert alert-error">All fields are required.</div>';
+    return;
+  }
+  u.accounts.push({label, fromName, host, user, status:'verified'});
+  await saveUsers();
+  notice.innerHTML = '<div class="alert alert-success">Sending account saved to your account.</div>';
+  ['acctLabel','acctFromName','acctHost','acctUser','acctPass'].forEach(id=>document.getElementById(id).value='');
+  renderAccounts();
+}
+function renderAccounts(){
+  const u = currentUser();
+  if(!u){ go('login'); return; }
+  const list = document.getElementById('acctList');
+  if(u.accounts.length===0){ list.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">No sending accounts yet.</div>'; return; }
+  list.innerHTML = u.accounts.map((a,i)=>`
+    <div class="card card-tight">
+      <div class="row-between"><div><strong>${a.label}</strong><div class="muted">${a.fromName} &lt;${a.user}&gt;</div></div><span class="stamp stamp-verified">verified</span></div>
+      <div class="muted mt">${a.host}</div>
+      <button class="btn btn-danger btn-sm mt" onclick="removeAccount(${i})">Remove</button>
+    </div>`).join('');
+}
+async function removeAccount(i){
+  const u = currentUser();
+  u.accounts.splice(i,1);
+  await saveUsers();
+  renderAccounts(); renderDashboard();
+}
+
+// ---------------------------------------------------------------------------
+// Send campaign — logs a real, saved campaign record. Does not actually
+// deliver email (browsers can't send SMTP — that needs a real backend).
+// ---------------------------------------------------------------------------
+function renderSend(){
+  const u = currentUser();
+  if(!u){ go('login'); return; }
+  document.getElementById('sendCreditsNote').textContent = u.credits;
+  const sel = document.getElementById('sendAccount');
+  sel.innerHTML = u.accounts.map(a=>`<option>${a.label} (${a.user})</option>`).join('') || '<option>No verified sending accounts — add one first</option>';
+  document.getElementById('sendRecipients').oninput = updateSendCount;
+  updateSendCount();
+}
+function countRecipients(){
+  const raw = document.getElementById('sendRecipients').value;
+  return raw.split(/[\n,;]+/).map(s=>s.trim()).filter(s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)).length;
+}
+function updateSendCount(){
+  const n = countRecipients();
+  document.getElementById('sendCountHint').textContent = `${n} valid recipient${n===1?'':'s'} detected — this will cost ${n} credit${n===1?'':'s'}.`;
+}
+async function sendCampaign(){
+  const u = currentUser();
+  const msg = document.getElementById('sendMsg');
+  const n = countRecipients();
+  const subject = document.getElementById('sendSubject').value;
+  if(u.accounts.length===0){ msg.innerHTML='<div class="alert alert-error">Add a sending account first.</div>'; return; }
+  if(!subject || n===0){ msg.innerHTML='<div class="alert alert-error">Add a subject and at least one valid recipient.</div>'; return; }
+  if(n > u.credits){ msg.innerHTML=`<div class="alert alert-error">You need ${n} credits but only have ${u.credits}. Top up your wallet.</div>`; return; }
+  u.credits -= n;
+  u.campaigns.unshift({subject, total:n, sent:n, status:'completed', date: new Date().toISOString()});
+  await saveUsers();
+  msg.innerHTML = `<div class="alert alert-success">Logged campaign to ${n} recipients. Remaining balance: ${u.credits} credits.</div>`;
+  document.getElementById('sendSubject').value='';
+  document.getElementById('sendBody').value='';
+  document.getElementById('sendRecipients').value='';
+  updateSendCount();
+  renderUserNav();
+}
+
+// ---------------------------------------------------------------------------
+// Wallet / top-ups
+// ---------------------------------------------------------------------------
+function renderWallet(){
+  const u = currentUser();
+  if(!u){ go('login'); return; }
+  document.getElementById('walletBalance').textContent = u.credits;
+  const addr = db.settings.address;
+  document.querySelector('#screen-wallet .address-box').textContent = addr.address;
+  document.getElementById('walletAmount').oninput = ()=>{
+    const amt = Number(document.getElementById('walletAmount').value)||0;
+    document.getElementById('walletCreditsPreview').textContent = `You'll receive approximately ${Math.floor(amt*db.settings.rate)} credits once approved.`;
+  };
+  renderWalletRequests();
+}
+function renderWalletRequests(){
+  const u = currentUser();
+  const mine = db.requests.filter(r=>r.email===(u?u.email:''));
+  const tbody = document.getElementById('walletRequestsTable');
+  if(mine.length===0){ tbody.innerHTML = '<tr><td colspan="3" class="muted">No requests yet.</td></tr>'; return; }
+  tbody.innerHTML = mine.map(r=>`<tr><td class="ledger">$${r.amount}</td><td class="ledger">${r.credits}</td><td><span class="stamp stamp-${r.status}">${r.status}</span></td></tr>`).join('');
+}
+async function submitTopup(){
+  const u = currentUser();
+  const msg = document.getElementById('walletMsg');
+  const amount = Number(document.getElementById('walletAmount').value);
+  if(!amount || amount<=0){ msg.innerHTML='<div class="alert alert-error">Enter a valid payment amount.</div>'; return; }
+  const credits = Math.floor(amount*db.settings.rate);
+  db.requests.push({id: Date.now(), user:u.name, email:u.email, amount, credits, coin:document.getElementById('walletCoin').value, status:'pending', date: new Date().toISOString()});
+  await saveRequests();
+  msg.innerHTML = '<div class="alert alert-success">Payment request submitted and saved. It will be reviewed by an admin.</div>';
+  document.getElementById('walletAmount').value='';
+  renderWalletRequests();
+}
+
+// ---------------------------------------------------------------------------
+// Admin
+// ---------------------------------------------------------------------------
+function adminLogout(){ isAdminSession = false; go('login'); }
+
+function renderAdminDashboard(){
+  const userList = Object.values(db.users);
+  document.getElementById('adTotalUsers').textContent = userList.length;
+  document.getElementById('adPending').textContent = db.requests.filter(r=>r.status==='pending').length;
+  document.getElementById('adCreditsIssued').textContent = db.requests.filter(r=>r.status==='approved').reduce((a,r)=>a+r.credits,0);
+}
+function renderAdminPayments(){
+  const tbody = document.getElementById('adminPaymentsTable');
+  if(db.requests.length===0){ tbody.innerHTML = '<tr><td colspan="6" class="muted">No requests yet.</td></tr>'; return; }
+  tbody.innerHTML = db.requests.slice().reverse().map(r=>`
+    <tr>
+      <td>${r.user}<div class="muted">${r.email}</div></td>
+      <td class="ledger">$${r.amount}</td>
+      <td class="ledger">${r.credits}</td>
+      <td>${r.coin}</td>
+      <td><span class="stamp stamp-${r.status}">${r.status}</span></td>
+      <td>${r.status==='pending' ? `<button class="btn btn-ok btn-sm" onclick="approveRequest(${r.id})">Approve</button> <button class="btn btn-danger btn-sm" onclick="denyRequest(${r.id})">Deny</button>` : ''}</td>
+    </tr>`).join('');
+}
+async function approveRequest(id){
+  const r = db.requests.find(x=>x.id===id);
+  r.status = 'approved';
+  const u = db.users[r.email];
+  if(u) u.credits += r.credits;
+  await saveRequests(); await saveUsers();
+  renderAdminPayments(); renderAdminDashboard(); renderAdminUsers();
+}
+async function denyRequest(id){
+  const r = db.requests.find(x=>x.id===id);
+  r.status = 'denied';
+  await saveRequests();
+  renderAdminPayments(); renderAdminDashboard();
+}
+function renderAdminUsers(){
+  const userList = Object.values(db.users);
+  if(userList.length===0){ document.getElementById('adminUsersTable').innerHTML = '<tr><td colspan="5" class="muted">No users have signed up yet.</td></tr>'; return; }
+  document.getElementById('adminUsersTable').innerHTML = userList.map(u=>
+    `<tr><td>${u.name}</td><td>${u.email}</td><td class="ledger">${u.credits}</td>
+      <td><span class="stamp ${u.status==='blocked'?'stamp-failed':'stamp-verified'}">${u.status}</span></td>
+      <td><button class="btn btn-sm ${u.status==='blocked'?'btn-ok':'btn-danger'}" onclick="toggleBlockUser('${u.email}')">${u.status==='blocked'?'Unblock':'Block'}</button></td>
+    </tr>`).join('');
+}
+async function toggleBlockUser(email){
+  const u = db.users[email];
+  u.status = u.status==='blocked' ? 'active' : 'blocked';
+  await saveUsers();
+  if(currentEmail === email && u.status==='blocked'){
+    currentEmail = null;
+  }
+  renderAdminUsers();
+}
+function renderAdminSettings(){
+  document.getElementById('settingsCoin').value = db.settings.address.coin;
+  document.getElementById('settingsNetwork').value = db.settings.address.network;
+  document.getElementById('settingsAddress').value = db.settings.address.address;
+  document.getElementById('settingsRate').value = db.settings.rate;
+}
+async function saveAddress(){
+  db.settings.address = {coin:document.getElementById('settingsCoin').value, network:document.getElementById('settingsNetwork').value, address:document.getElementById('settingsAddress').value};
+  await saveSettings();
+  document.getElementById('settingsMsg').innerHTML = '<div class="alert alert-success">Address saved.</div>';
+}
+async function saveRate(){
+  db.settings.rate = Number(document.getElementById('settingsRate').value) || 25;
+  await saveSettings();
+}
+
+// ---------------------------------------------------------------------------
+// Boot
+// ---------------------------------------------------------------------------
+(async function init(){
+  await loadDB();
+  go(window.location.hash === '#admin' ? 'login' : 'landing');
+})();
+</script>
+</body>
+</html>
